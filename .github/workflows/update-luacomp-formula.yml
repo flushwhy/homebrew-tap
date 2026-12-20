@@ -1,0 +1,41 @@
+name: Update Luacomp Homebrew formula
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "37 9 * * *"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update-formula:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out tap
+        uses: actions/checkout@v4
+
+      - name: Fetch release metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api "repos/flushwhy/luacomp/releases?per_page=100" > release.json
+
+      - name: Update formula from release assets
+        run: ruby scripts/update-luacomp-formula.rb release.json
+
+      - name: Create pull request if formula changed
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ github.token }}
+          branch: automation/update-luacomp-formula
+          delete-branch: true
+          commit-message: "Update Luacomp Homebrew formula"
+          title: "Update Luacomp Homebrew formula"
+          body: |
+            Automated update of Luacomp's Homebrew formula.
+
+            The formula tracks the newest stable release. Asset URLs and
+            SHA-256 digests are read from the release metadata and verified
+            against the release's SHA256SUMS file.
+            Please review before merging.

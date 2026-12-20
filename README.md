@@ -39,3 +39,13 @@ export PATH="$(brew --prefix fe@0.7)/bin:$PATH"
 
 Formula updates are generated from Fe's published GitHub release assets and
 submitted as pull requests for review.
+
+## Install Luacomp
+
+Requires macOS or Linux and [Homebrew](https://brew.sh/).
+
+    brew tap flushwhy/tap && brew install luacomp
+
+The formula tracks the newest stable Luacomp release. Formula updates are
+generated from GitHub release assets and their published SHA-256 checksums,
+then submitted as pull requests for review.
