@@ -1,14 +1,14 @@
 class Fe < Formula
   desc "CLI tool for managing and releasing projects"
   homepage "https://github.com/flushwhy/fe"
-  version "0.9.1"
+  version "0.9.2"
 
-  url "https://github.com/flushwhy/fe/releases/download/v0.9.1/fe-macos-amd64"
-  sha256 "20f459fd1d5f03147aecc641c5471b6b16acb1b37717b514ebeb6f47ef571201"
+  url "https://github.com/flushwhy/fe/releases/download/v0.9.2/fe-macos-amd64"
+  sha256 "cb7a01535dd107a8e752bbaabe3ca3e5139b96ad15833619e2cad13b7339e78b"
 
   on_arm do
-    url "https://github.com/flushwhy/fe/releases/download/v0.9.1/fe-macos-arm64"
-    sha256 "77d214be274d4c21f4e9feba21edc8d667a23fff49c87cbb2e269f1f476034f7"
+    url "https://github.com/flushwhy/fe/releases/download/v0.9.2/fe-macos-arm64"
+    sha256 "3d9590375e824fa0fbbe4f43612d60cc42c5f4c0ce5d6f68e5a67c3074e10ee5"
   end
 
   def install
