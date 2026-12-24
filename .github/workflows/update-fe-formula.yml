@@ -16,13 +16,19 @@ jobs:
       - name: Check out tap
         uses: actions/checkout@v4
 
-      - name: Fetch stable and maintenance release metadata
+      - name: Fetch Fe release metadata
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api "repos/flushwhy/fe/releases?per_page=100" > release.json
+        run: gh api "repos/flushwhy/fe/releases?per_page=100" > /tmp/fe-releases.json
+
+      - name: Merge Fe releases into shared index
+        run: ruby scripts/merge-release-metadata.rb release.json /tmp/fe-releases.json fe
 
       - name: Update formulae from release assets
-        run: ruby scripts/update-fe-formula.rb release.json
+        run: ruby scripts/update-fe-formula.rb /tmp/fe-releases.json
+
+      - name: Check release index
+        run: ruby scripts/check-release-metadata.rb
 
       - name: Create pull request if formulae changed
         uses: peter-evans/create-pull-request@v7
@@ -35,7 +41,6 @@ jobs:
           body: |
             Automated update of Fe's stable and versioned Homebrew formulae.
 
-            The main formula tracks the newest stable release. Versioned formulae
-            track the newest patch release in their respective maintenance lines.
-            Asset URLs and SHA-256 digests are read from GitHub release metadata.
-            Please review before merging.
+            Release metadata is merged by repo, leaving other repos' records
+            unchanged. The release index is checked before this pull request
+            is opened.
