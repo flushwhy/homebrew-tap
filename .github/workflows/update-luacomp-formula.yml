@@ -16,13 +16,19 @@ jobs:
       - name: Check out tap
         uses: actions/checkout@v4
 
-      - name: Fetch release metadata
+      - name: Fetch Luacomp release metadata
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api "repos/flushwhy/luacomp/releases?per_page=100" > release.json
+        run: gh api "repos/flushwhy/luacomp/releases?per_page=100" > /tmp/luacomp-releases.json
+
+      - name: Merge Luacomp releases into shared index
+        run: ruby scripts/merge-release-metadata.rb release.json /tmp/luacomp-releases.json luacomp
 
       - name: Update formula from release assets
-        run: ruby scripts/update-luacomp-formula.rb release.json
+        run: ruby scripts/update-luacomp-formula.rb /tmp/luacomp-releases.json
+
+      - name: Check release metadata
+        run: ruby scripts/check-release-metadata.rb
 
       - name: Create pull request if formula changed
         uses: peter-evans/create-pull-request@v7
@@ -38,4 +44,6 @@ jobs:
             The formula tracks the newest stable release. Asset URLs and
             SHA-256 digests are read from the release metadata and verified
             against the release's SHA256SUMS file.
+            Release metadata is merged into the shared index without changing
+            other repositories' records.
             Please review before merging.
