@@ -1,5 +1,10 @@
 name: Update Luacomp Homebrew formula
 
+# Queue updates so both repos never edit release.json at the same time.
+concurrency:
+  group: release-json-update
+  cancel-in-progress: false
+
 on:
   workflow_dispatch:
   schedule:
