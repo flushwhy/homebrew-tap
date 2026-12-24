@@ -1,5 +1,10 @@
 name: Update Luacomp Homebrew formula
 
+# Queue updates so both repos never edit release.json at the same time.
+concurrency:
+  group: release-json-update
+  cancel-in-progress: false
+
 on:
   workflow_dispatch:
   schedule:
@@ -16,13 +21,19 @@ jobs:
       - name: Check out tap
         uses: actions/checkout@v4
 
-      - name: Fetch release metadata
+      - name: Fetch Luacomp release metadata
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api "repos/flushwhy/luacomp/releases?per_page=100" > release.json
+        run: gh api "repos/flushwhy/luacomp/releases?per_page=100" > /tmp/luacomp-releases.json
+
+      - name: Merge Luacomp releases into shared index
+        run: ruby scripts/merge-release-metadata.rb release.json /tmp/luacomp-releases.json luacomp
 
       - name: Update formula from release assets
-        run: ruby scripts/update-luacomp-formula.rb release.json
+        run: ruby scripts/update-luacomp-formula.rb /tmp/luacomp-releases.json
+
+      - name: Check release index
+        run: ruby scripts/check-release-metadata.rb
 
       - name: Create pull request if formula changed
         uses: peter-evans/create-pull-request@v7
@@ -35,7 +46,6 @@ jobs:
           body: |
             Automated update of Luacomp's Homebrew formula.
 
-            The formula tracks the newest stable release. Asset URLs and
-            SHA-256 digests are read from the release metadata and verified
-            against the release's SHA256SUMS file.
-            Please review before merging.
+            Release metadata is merged by repo, leaving other repos' records
+            unchanged. The release index is checked before this pull request
+            is opened.
